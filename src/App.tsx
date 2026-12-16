@@ -6,6 +6,7 @@ import NPCList from './components/NPCList'
 import SettingsDialog from './components/SettingsDialog'
 import { useNPCStore } from './store/npcStore'
 import type { NPC } from './types/npc'
+import { DEFAULT_NPC } from './utils/defaults'
 import { TITLE_LABELS, generateName } from './utils/names'
 
 const duplicateName = ({ name, nameGeneration }: NPC) => {
@@ -69,6 +70,9 @@ export default function App() {
               ...n,
               id: crypto.randomUUID(),
               name: duplicateName(n),
+              currentHP: n.maxHP,
+              status: DEFAULT_NPC.status,
+              position: n.position === 'on_ground' ? DEFAULT_NPC.position : n.position,
               description: '',
               summary: '',
             }
