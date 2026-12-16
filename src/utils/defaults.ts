@@ -2,6 +2,18 @@ import type { NPC } from '../types/npc'
 
 export type NPCDraft = Omit<NPC, 'id' | 'createdAt' | 'updatedAt'>
 
+/** Session-only fields describing the NPC's token on the table; not part of templates or exports. */
+export type TableFields = Pick<NPCDraft, 'group' | 'marker'>
+
+export type NPCStats = Omit<NPCDraft, keyof TableFields>
+
+export const toStats = (draft: NPCDraft): NPCStats => {
+  const stats: Partial<NPCDraft> = { ...draft }
+  delete stats.group
+  delete stats.marker
+  return stats as NPCStats
+}
+
 export const DEFAULT_NPC: NPCDraft = {
   name: 'Spearman',
   type: 'Spearman',
@@ -24,6 +36,8 @@ export const DEFAULT_NPC: NPCDraft = {
   notes: '',
   description: '',
   summary: '',
+  group: '',
+  marker: { color: 'red', label: '1' },
 }
 
 export const formatDamage = (dice: number) => `${dice}D6`

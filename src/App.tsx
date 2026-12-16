@@ -6,7 +6,9 @@ import NPCList from './components/NPCList'
 import SettingsDialog from './components/SettingsDialog'
 import { useNPCStore } from './store/npcStore'
 import type { NPC } from './types/npc'
-import { DEFAULT_NPC } from './utils/defaults'
+import { DEFAULT_NPC, type NPCDraft } from './utils/defaults'
+import { formatMarker } from './utils/labels'
+import { nextMarkerLabel } from './utils/markers'
 import { TITLE_LABELS, generateName } from './utils/names'
 
 const duplicateName = ({ name, nameGeneration }: NPC) => {
@@ -20,6 +22,13 @@ const duplicateName = ({ name, nameGeneration }: NPC) => {
   const baseName = (match?.[1] ?? name).trim()
   const existingNumber = match?.[2] ? Number(match[2]) : null
   return `${baseName} ${existingNumber === null ? 2 : existingNumber + 1}`
+}
+
+/** New NPCs continue the most recently added NPC's group and marker colour. */
+const newNPCDraft = (npcs: NPC[]): NPCDraft => {
+  const last = npcs.reduce<NPC | undefined>((latest, n) => (!latest || n.createdAt > latest.createdAt ? n : latest), undefined)
+  const color = last?.marker.color ?? DEFAULT_NPC.marker.color
+  return { ...DEFAULT_NPC, group: last?.group ?? '', marker: { color, label: nextMarkerLabel(npcs, color) } }
 }
 
 export default function App() {
@@ -55,8 +64,9 @@ export default function App() {
       {editing ? (
         <NPCForm
           key={editing}
-          initial={editedNPC}
+          initial={editedNPC ?? newNPCDraft(npcs)}
           allowTemplates={!editedNPC}
+          others={npcs.filter((n) => n.id !== editing)}
           onCancel={close}
           onSubmit={(draft) => {
             if (editedNPC) updateNPC(editedNPC.id, draft)
@@ -76,6 +86,7 @@ export default function App() {
               ...n,
               id: crypto.randomUUID(),
               name: duplicateName(n),
+              marker: { color: n.marker.color, label: nextMarkerLabel(npcs, n.marker.color) },
               currentHP: n.maxHP,
               status: DEFAULT_NPC.status,
               position: n.position === 'on_ground' ? DEFAULT_NPC.position : n.position,
@@ -100,7 +111,7 @@ export default function App() {
       {deleting && (
         <ConfirmDialog
           title="Delete NPC?"
-          message={`This will permanently delete ${deleting.name}.`}
+          message={`This will permanently delete ${deleting.name} (${formatMarker(deleting.marker)}).`}
           confirmLabel="Delete"
           cancelLabel="Cancel"
           onConfirm={() => {

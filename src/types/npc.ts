@@ -4,6 +4,13 @@ export type NPCStatus = 'active' | 'passive' | 'unconscious' | 'dead'
 
 export type NPCPosition = 'mounted' | 'on_foot' | 'on_ground'
 
+export type MarkerColor = 'red' | 'blue' | 'green' | 'yellow' | 'orange' | 'purple' | 'white' | 'black'
+
+export interface Marker {
+  color: MarkerColor
+  label: string
+}
+
 export interface Skill {
   name: string
   value: number
@@ -29,6 +36,8 @@ export interface NPC {
   notes: string
   description: string
   summary: string
+  group: string
+  marker: Marker
   nameGeneration?: NameSettings
   createdAt: number
   updatedAt: number

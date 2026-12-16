@@ -19,6 +19,7 @@ Client-side React web app for tracking NPC combat state in the Pendragon tableto
 - Remove: delete the file
 - Optional `nameGeneration: { culture, gender, title? }` (title defaults to `none`): applying the template generates the NPC name and preselects these settings in the name generator
 - Loader validates every field and throws on invalid data
+- `group` and `marker` are session-only table fields (`TableFields`): templates, import and export never carry them; applying a template keeps the draft's values
 
 ## Detail Generation
 

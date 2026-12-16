@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { NPCStatus, NPCPosition } from '../types/npc'
+import type { NPC, NPCStatus, NPCPosition } from '../types/npc'
 import type { NPCTemplate } from '../templates'
 import { DEFAULT_NPC, calcDamage, calcTotalHP, formatDamage, type NPCDraft } from '../utils/defaults'
 import { generateName } from '../utils/names'
@@ -8,6 +8,7 @@ import { useSettingsStore } from '../store/settingsStore'
 import ExportDialog from './ExportDialog'
 import ImportDialog from './ImportDialog'
 import GenerateDetailsModal from './GenerateDetailsModal'
+import MarkerPicker from './MarkerPicker'
 import NameGeneratorModal from './NameGeneratorModal'
 import NumberInput from './NumberInput'
 import { positionOptions, statusOptions } from './StatusPositionSelects'
@@ -16,13 +17,21 @@ import TemplateSelector from './TemplateSelector'
 interface NPCFormProps {
   initial?: NPCDraft
   allowTemplates?: boolean
+  /** All NPCs except the one being edited; used for group suggestions and marker numbering. */
+  others: NPC[]
   onSubmit: (draft: NPCDraft) => void
   onCancel: () => void
 }
 
 type NumKey = 'siz' | 'str' | 'con' | 'dex' | 'damage' | 'maxHP' | 'currentHP' | 'armorValue' | 'shieldValue' | 'glory'
 
-export default function NPCForm({ initial = DEFAULT_NPC, allowTemplates = false, onSubmit, onCancel }: NPCFormProps) {
+export default function NPCForm({
+  initial = DEFAULT_NPC,
+  allowTemplates = false,
+  others,
+  onSubmit,
+  onCancel,
+}: NPCFormProps) {
   const [npc, setNpc] = useState<NPCDraft>(initial)
   const [hpEdited, setHpEdited] = useState(initial.maxHP !== calcTotalHP(initial.siz, initial.con))
   const [damageEdited, setDamageEdited] = useState(initial.damage !== calcDamage(initial.str, initial.siz))
@@ -41,8 +50,16 @@ export default function NPCForm({ initial = DEFAULT_NPC, allowTemplates = false,
 
   const applyTemplate = ({ npc: draft, nameGeneration }: NPCTemplate) => {
     const generated = nameGeneration && generateName(nameGeneration)
-    replaceDraft({ ...draft, name: generated ? generated.name : draft.name, nameGeneration })
+    replaceDraft({
+      ...draft,
+      name: generated ? generated.name : draft.name,
+      nameGeneration,
+      group: npc.group,
+      marker: npc.marker,
+    })
   }
+
+  const groups = [...new Set(others.map((n) => n.group.trim()).filter(Boolean))]
 
   const setNum = (key: NumKey, value: number) => {
     setNpc((prev) => {
@@ -92,6 +109,27 @@ export default function NPCForm({ initial = DEFAULT_NPC, allowTemplates = false,
           Type
           <input value={npc.type} onChange={(e) => setNpc({ ...npc, type: e.target.value })} />
         </label>
+        <fieldset className="table-fields">
+          <legend>On the table</legend>
+          <label className="form-field">
+            Group
+            <input
+              list="npc-groups"
+              placeholder="e.g. Saxon war band"
+              value={npc.group}
+              onChange={(e) => setNpc({ ...npc, group: e.target.value })}
+            />
+            <datalist id="npc-groups">
+              {groups.map((g) => (
+                <option key={g} value={g} />
+              ))}
+            </datalist>
+          </label>
+          <div className="form-field">
+            <span>Marker</span>
+            <MarkerPicker marker={npc.marker} others={others} onChange={(marker) => setNpc({ ...npc, marker })} />
+          </div>
+        </fieldset>
         {numField('siz', 'SIZ')}
         {numField('str', 'STR')}
         {numField('con', 'CON')}

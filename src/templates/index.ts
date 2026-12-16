@@ -1,10 +1,10 @@
 import type { NPCPosition, NPCStatus } from '../types/npc'
-import type { NPCDraft } from '../utils/defaults'
+import type { NPCDraft, NPCStats } from '../utils/defaults'
 import { CULTURES, GENDERS, TITLES, isTitleAllowed, type NameSettings } from '../utils/names'
 
 export interface NPCTemplate {
   name: string
-  npc: NPCDraft
+  npc: NPCStats
   nameGeneration?: NameSettings
 }
 
@@ -60,7 +60,7 @@ export const readSkills = (value: unknown, context: string): NPCDraft['skills'] 
   })
 }
 
-const readNPCDraft = (value: unknown, context: string): NPCDraft => {
+const readNPCStats = (value: unknown, context: string): NPCStats => {
   if (!isRecord(value)) throw new Error(`${context} must be an object`)
 
   return {
@@ -89,7 +89,7 @@ const parseTemplate = (value: unknown, filePath: string): NPCTemplate => {
   if (!isRecord(value)) throw new Error(`Template file "${filePath}" must contain an object`)
   return {
     name: readString(value.name, `Template file "${filePath}" field "name"`),
-    npc: readNPCDraft(value.npc, `Template file "${filePath}" field "npc"`),
+    npc: readNPCStats(value.npc, `Template file "${filePath}" field "npc"`),
     nameGeneration: readNameSettings(value.nameGeneration, `Template file "${filePath}" field "nameGeneration"`),
   }
 }

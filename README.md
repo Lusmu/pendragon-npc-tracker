@@ -5,7 +5,10 @@ A client-side web tool for tracking NPC combat state in the Pendragon tabletop R
 ## Features
 
 - Add NPCs manually or from a template; edit, duplicate, and delete (with confirmation)
-- Filter the NPC list by name/type and by status
+- Compact one-line NPC rows (marker, name, HP, position, status, Hit); tap a row to expand full stats and actions
+- Group NPCs by side or unit into collapsible sections showing how many are still standing
+- Colour + number markers to match NPCs to tokens on the table; tap a row's marker to change it; new and duplicated NPCs are numbered automatically
+- Filter the NPC list by name/type/group and by status
 - Track status (Active, Passive, Unconscious, Dead) and position (Mounted, On Foot, On the Ground)
 - Hit calculator: applies armour and optional shield, then shows wound size, HP, status/position changes, and knockdown
 - Data auto-saves to browser localStorage

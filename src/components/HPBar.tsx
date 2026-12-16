@@ -1,18 +1,21 @@
+import clsx from 'clsx'
 import { isBelowUnconsciousThreshold } from '../utils/labels'
 
 interface HPBarProps {
   currentHP: number
   maxHP: number
+  compact?: boolean
 }
 
-export default function HPBar({ currentHP, maxHP }: HPBarProps) {
+export default function HPBar({ currentHP, maxHP, compact }: HPBarProps) {
   const ratio = maxHP > 0 ? Math.min(Math.max(currentHP / maxHP, 0), 1) : 0
   const level = currentHP <= 0 ? 'down' : isBelowUnconsciousThreshold(currentHP, maxHP) ? 'low' : 'ok'
 
   return (
-    <div className="hp-bar-row">
+    <div className={clsx('hp-bar-row', compact && 'hp-bar-row--compact')}>
       <span className="hp-bar__label">
-        HP {currentHP}/{maxHP}
+        {!compact && 'HP '}
+        {currentHP}/{maxHP}
       </span>
       <div
         className="hp-bar"

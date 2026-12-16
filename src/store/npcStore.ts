@@ -8,7 +8,7 @@ interface NPCStore {
   npcs: NPC[]
   addNPC: (draft: NPCDraft) => void
   updateNPC: (id: string, draft: NPCDraft) => void
-  applyCombatResult: (id: string, result: Partial<Pick<NPC, 'currentHP' | 'status' | 'position'>>) => void
+  applyCombatResult: (id: string, result: Partial<Pick<NPC, 'currentHP' | 'status' | 'position' | 'marker'>>) => void
   deleteNPC: (id: string) => void
   clearNPCs: () => void
 }
@@ -37,11 +37,18 @@ export const useNPCStore = create<NPCStore>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
       migrate: (persisted, version) => {
         const state = persisted as { npcs?: Partial<NPC>[] }
         if (version < 1 && state.npcs) {
           state.npcs = state.npcs.map((n) => ({ ...n, description: n.description ?? '', summary: n.summary ?? '' }))
+        }
+        if (version < 2 && state.npcs) {
+          state.npcs = state.npcs.map((n, i) => ({
+            ...n,
+            group: n.group ?? '',
+            marker: n.marker ?? { color: 'white', label: String(i + 1) },
+          }))
         }
         return state as NPCStore
       },

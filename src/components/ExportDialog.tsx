@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import type { NPCTemplate } from '../templates'
-import type { NPCDraft } from '../utils/defaults'
+import { toStats, type NPCDraft } from '../utils/defaults'
 import Dialog from './Dialog'
 
 interface ExportDialogProps {
@@ -11,9 +11,9 @@ interface ExportDialogProps {
 type CopyState = 'idle' | 'copied' | 'failed'
 
 // Same shape as files in src/templates/, so an export can be saved as a template.
-const toTemplate = ({ nameGeneration, ...npc }: NPCDraft): NPCTemplate => ({
-  name: npc.name,
-  npc,
+const toTemplate = ({ nameGeneration, ...draft }: NPCDraft): NPCTemplate => ({
+  name: draft.name,
+  npc: toStats(draft),
   ...(nameGeneration && { nameGeneration }),
 })
 

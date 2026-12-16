@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { NPC } from '../types/npc'
 import { calculateDamage, type DamageResult } from '../utils/damage'
 import Dialog from './Dialog'
+import MarkerChip from './MarkerChip'
 import StatusPositionSelects from './StatusPositionSelects'
 import { POSITION_LABELS, STATUS_LABELS } from '../utils/labels'
 
@@ -18,7 +19,12 @@ export default function DamageCalculator({ npc, onApply, onCancel }: DamageCalcu
 
   return (
     <Dialog
-      title={result ? 'Damage result' : `Hit ${npc.name}`}
+      title={
+        <span className="dialog__title-with-marker">
+          <MarkerChip marker={npc.marker} />
+          {result ? `Damage result: ${npc.name}` : `Hit ${npc.name}`}
+        </span>
+      }
       labelledBy="damage-dialog-title"
       className="damage-dialog"
       onClose={onCancel}
