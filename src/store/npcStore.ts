@@ -10,6 +10,7 @@ interface NPCStore {
   updateNPC: (id: string, draft: NPCDraft) => void
   applyCombatResult: (id: string, result: Partial<Pick<NPC, 'currentHP' | 'status' | 'position'>>) => void
   deleteNPC: (id: string) => void
+  clearNPCs: () => void
 }
 
 export const useNPCStore = create<NPCStore>()(
@@ -32,6 +33,7 @@ export const useNPCStore = create<NPCStore>()(
           npcs: state.npcs.map((n) => (n.id === id ? { ...n, ...result, updatedAt: Date.now() } : n)),
         })),
       deleteNPC: (id) => set((state) => ({ npcs: state.npcs.filter((n) => n.id !== id) })),
+      clearNPCs: () => set({ npcs: [] }),
     }),
     {
       name: STORAGE_KEY,

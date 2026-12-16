@@ -23,11 +23,12 @@ const duplicateName = ({ name, nameGeneration }: NPC) => {
 }
 
 export default function App() {
-  const { npcs, addNPC, updateNPC, deleteNPC, applyCombatResult } = useNPCStore()
+  const { npcs, addNPC, updateNPC, deleteNPC, clearNPCs, applyCombatResult } = useNPCStore()
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   const [hitting, setHitting] = useState<NPC | null>(null)
   const [deleting, setDeleting] = useState<NPC | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const editedNPC = npcs.find((n) => n.id === editing)
   const close = () => setEditing(null)
 
@@ -39,6 +40,11 @@ export default function App() {
           <button type="button" onClick={() => setSettingsOpen(true)}>
             Settings
           </button>
+          {!editing && npcs.length > 0 && (
+            <button type="button" onClick={() => setResetting(true)}>
+              Reset
+            </button>
+          )}
           {!editing && (
             <button type="button" onClick={() => setEditing('new')}>
               Add NPC
@@ -102,6 +108,18 @@ export default function App() {
             setDeleting(null)
           }}
           onCancel={() => setDeleting(null)}
+        />
+      )}
+      {resetting && (
+        <ConfirmDialog
+          title="Clear all NPCs?"
+          message={`This will permanently delete all ${npcs.length} NPCs.`}
+          confirmLabel="Clear all"
+          onConfirm={() => {
+            clearNPCs()
+            setResetting(false)
+          }}
+          onCancel={() => setResetting(false)}
         />
       )}
     </main>
